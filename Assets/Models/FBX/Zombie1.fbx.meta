@@ -3,7 +3,62 @@ guid: ff91633de26e978428dfb9b5e654912b
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Button
+    second: {fileID: 2100000, guid: d465688c2395bc74bbd8fd3668bf671e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Denim
+    second: {fileID: 2100000, guid: 6d422d9e7a2fd2a4ba5e2b8e39ef914f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Eye
+    second: {fileID: 2100000, guid: edb1e79a632e9424b865cabe2dfe4022, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Gum
+    second: {fileID: 2100000, guid: 96a990ad2f584764199d86d8f9ea61bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hair_Dark
+    second: {fileID: 2100000, guid: 7ea3a8f8c70cf344f99fcc42e51d7f45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lace
+    second: {fileID: 2100000, guid: b49f2fbf5a4b02e4fb195f88727c3233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shirt_Blue
+    second: {fileID: 2100000, guid: 68be16c554a54374f9f8260891784125, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Skin
+    second: {fileID: 2100000, guid: c055d84ee0a68ab4b8540ca36d7bf1b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sneaker
+    second: {fileID: 2100000, guid: fad52f91a5bda424582d40d709c899a6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sole
+    second: {fileID: 2100000, guid: 7a91657689a15274dbbfeac2531a874a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Teeth
+    second: {fileID: 2100000, guid: 2ccfcda8559ef6041994b1af2472f009, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

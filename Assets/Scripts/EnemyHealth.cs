@@ -1,10 +1,12 @@
-
+using System;
 using UnityEngine;
 
 public class EnemyHealth : MonoBehaviour
 {
     public int vidaMaxima = 100;
     public int vidaActual;
+
+    public event Action OnMuerte;
 
     void Start()
     {
@@ -13,21 +15,22 @@ public class EnemyHealth : MonoBehaviour
 
     public void RecibirDano(int dano)
     {
-        vidaActual -= dano;
+        if (vidaActual <= 0) return;
 
-        Debug.Log("VIDA DEL ENEMIGO: " + vidaActual);
+        vidaActual -= dano;
 
         if (vidaActual <= 0)
         {
             vidaActual = 0;
 
-            Debug.Log("ENEMIGO ELIMINADO");
+            ZombieAudio sonidos = GetComponent<ZombieAudio>();
 
-            if (GameManager.instancia != null)
-            {
-                GameManager.instancia.EnemigoEliminado();
-            }
+            if (sonidos != null)
+                sonidos.ReproducirMuerte();
+            else
+                Debug.LogWarning("El zombi no tiene el componente ZombieAudio en el objeto raíz.");
 
+            OnMuerte?.Invoke();
             Destroy(gameObject);
         }
     }

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using TMPro;
 
@@ -6,33 +5,47 @@ public class UIManager : MonoBehaviour
 {
     public TextMeshProUGUI textoVida;
     public TextMeshProUGUI textoMunicion;
+    public TextMeshProUGUI textoOleada;
     public TextMeshProUGUI textoResultado;
 
     public PlayerHealth jugador;
     public WeaponController arma;
+    public WaveManager oleadas;
 
     void Start()
     {
-        textoResultado.text = "";
+        if (textoResultado != null)
+            textoResultado.text = "";
     }
 
     void Update()
     {
-        if (jugador != null)
+        if (jugador != null && textoVida != null)
             textoVida.text = "VIDA: " + jugador.vidaActual;
 
-        if (arma != null)
+        if (arma != null && textoMunicion != null)
             textoMunicion.text = "MUNICIÓN: " +
                 arma.municionActual + " / " +
                 arma.cargadorMaximo;
 
-        if (GameManager.instancia != null &&
-            GameManager.instancia.partidaTerminada)
+        if (oleadas != null && textoOleada != null)
         {
-            if (jugador != null && jugador.vidaActual <= 0)
-                textoResultado.text = "¡HAS PERDIDO!";
+            if (oleadas.OleadaActual == 0)
+                textoOleada.text = "PREPÁRATE...";
             else
-                textoResultado.text = "¡VICTORIA!";
+                textoOleada.text = "OLEADA " + oleadas.OleadaActual +
+                                   "  |  ZOMBIS: " + oleadas.ZombiesVivos;
+        }
+
+        if (GameManager.instancia != null &&
+            GameManager.instancia.partidaTerminada &&
+            textoResultado != null)
+        {
+            int oleada = oleadas != null ? oleadas.OleadaActual : 0;
+
+            textoResultado.text = "¡HAS PERDIDO!\n" +
+                                  "Llegaste a la oleada " + oleada + "\n" +
+                                  "Pulsa ENTER para reiniciar";
         }
     }
 }

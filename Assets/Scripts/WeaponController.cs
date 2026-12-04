@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -17,9 +16,21 @@ public class WeaponController : MonoBehaviour
 
     private float siguienteDisparo;
     private bool recargando = false;
+    private WeaponAudio audioArma;
+    private WeaponAnimation animacionArma;
+
+    void Awake()
+    {
+        audioArma = GetComponent<WeaponAudio>();
+        animacionArma = GetComponentInChildren<WeaponAnimation>();
+    }
 
     void Update()
     {
+        if (GameManager.instancia != null &&
+            GameManager.instancia.partidaTerminada)
+            return;
+
         if (Input.GetKeyDown(KeyCode.R))
         {
             StartCoroutine(Recargar());
@@ -33,6 +44,10 @@ public class WeaponController : MonoBehaviour
 
     void Disparar()
     {
+        // No disparar si el cursor está liberado (por ejemplo, tras pulsar Escape).
+        if (Cursor.lockState != CursorLockMode.Locked)
+            return;
+
         if (recargando || Time.time < siguienteDisparo)
             return;
 
@@ -44,37 +59,48 @@ public class WeaponController : MonoBehaviour
 
         siguienteDisparo = Time.time + tiempoEntreDisparos;
         municionActual--;
-        GetComponent<WeaponAudio>()?.ReproducirDisparo();
 
-        Debug.Log("DISPARO! Municion: " +
-                  municionActual + "/" + cargadorMaximo);
+        if (audioArma != null)
+            audioArma.ReproducirDisparo();
 
-        RaycastHit impacto;
+        if (animacionArma != null)
+            animacionArma.AnimarDisparo();
 
-        if (Physics.Raycast(
+        // Lanza el rayo y obtiene TODOS los impactos, ordenados de cerca a lejos.
+        RaycastHit[] impactos = Physics.RaycastAll(
             camara.transform.position,
             camara.transform.forward,
-            out impacto,
-            alcance))
+            alcance,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore);
+
+        System.Array.Sort(impactos, (a, b) => a.distance.CompareTo(b.distance));
+
+        bool algoGolpeado = false;
+
+        foreach (RaycastHit impacto in impactos)
         {
+            // Ignorar todo lo que pertenezca al jugador (cuerpo, arma, manos).
+            if (impacto.collider.GetComponentInParent<PlayerHealth>() != null)
+                continue;
+
+            algoGolpeado = true;
             Debug.Log("Impacto en: " + impacto.collider.name);
 
             EnemyHealth enemigo =
-    impacto.collider.GetComponentInParent<EnemyHealth>();
+                impacto.collider.GetComponentInParent<EnemyHealth>();
 
-        if (enemigo != null)
-        {
-        enemigo.RecibirDano(dano);
+            if (enemigo != null)
+            {
+                enemigo.RecibirDano(dano);
+            }
+
+            break; // solo el primer objeto válido recibe el disparo
         }
-        else
+
+        if (!algoGolpeado)
         {
-        Debug.Log("El objeto no es un enemigo.");
-        }
-            
-        }
-        else
-        {
-            Debug.Log("El disparo no alcanzo ningun objeto.");
+            Debug.Log("El disparo no alcanzó nada.");
         }
     }
 
@@ -86,6 +112,12 @@ public class WeaponController : MonoBehaviour
         recargando = true;
 
         Debug.Log("Recargando...");
+
+        if (audioArma != null)
+            audioArma.ReproducirRecarga();
+
+        if (animacionArma != null)
+            animacionArma.AnimarRecarga(tiempoRecarga);
 
         yield return new WaitForSeconds(tiempoRecarga);
 

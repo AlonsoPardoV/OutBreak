@@ -1,11 +1,12 @@
-
 using UnityEngine;
+using UnityEngine.AI;
 
+[RequireComponent(typeof(NavMeshAgent))]
 public class EnemyController : MonoBehaviour
 {
     [Header("Movimiento")]
     public float velocidad = 2f;
-    public float distanciaAtaque = 1.5f;
+    public float distanciaAtaque = 2f;
 
     [Header("Ataque")]
     public int dano = 10;
@@ -14,12 +15,20 @@ public class EnemyController : MonoBehaviour
     [Header("Animaciones")]
     public Animator animador;
 
+    private NavMeshAgent agente;
     private Transform jugador;
     private PlayerHealth vidaJugador;
+    private ZombieAudio sonidos;
     private float siguienteAtaque;
 
     void Start()
     {
+        agente = GetComponent<NavMeshAgent>();
+        agente.speed = velocidad;
+        agente.stoppingDistance = distanciaAtaque * 0.8f;
+
+        sonidos = GetComponent<ZombieAudio>();
+
         GameObject objetoJugador =
             GameObject.FindGameObjectWithTag("Player");
 
@@ -33,56 +42,39 @@ public class EnemyController : MonoBehaviour
             Debug.LogError("No se encontró al jugador con Tag Player.");
         }
 
-        // Busca el Animator en este objeto o en sus hijos.
         if (animador == null)
         {
             animador = GetComponentInChildren<Animator>();
-        }
-
-        if (animador == null)
-        {
-            Debug.LogError("No se encontró el Animator del zombi.");
         }
     }
 
     void Update()
     {
-        if (jugador == null)
+        if (jugador == null || !agente.isOnNavMesh)
             return;
 
-        float distancia = Vector3.Distance(
-            transform.position,
-            jugador.position
-        );
-
-        Vector3 direccion = jugador.position - transform.position;
-        direccion.y = 0;
-
-        if (direccion.sqrMagnitude > 0.01f)
-        {
-            transform.rotation = Quaternion.LookRotation(direccion);
-        }
+        // Distancia en el plano horizontal, ignorando la altura.
+        Vector3 diferencia = jugador.position - transform.position;
+        diferencia.y = 0f;
+        float distancia = diferencia.magnitude;
 
         if (distancia > distanciaAtaque)
         {
             // Perseguir al jugador.
-            transform.position = Vector3.MoveTowards(
-                transform.position,
-                new Vector3(
-                    jugador.position.x,
-                    transform.position.y,
-                    jugador.position.z
-                ),
-                velocidad * Time.deltaTime
-            );
+            agente.isStopped = false;
+            agente.SetDestination(jugador.position);
 
-            // Activar animación de caminar.
             if (animador != null)
                 animador.SetBool("Caminando", true);
         }
         else
         {
-            // Dejar de caminar.
+            // Detenerse, mirar al jugador y atacar.
+            agente.isStopped = true;
+
+            if (diferencia.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.LookRotation(diferencia);
+
             if (animador != null)
                 animador.SetBool("Caminando", false);
 
@@ -97,16 +89,15 @@ public class EnemyController : MonoBehaviour
 
         if (Time.time >= siguienteAtaque)
         {
-            // Activar animación de ataque.
             if (animador != null)
                 animador.SetTrigger("Atacar");
 
-            // Hacer daño al jugador.
+            if (sonidos != null)
+                sonidos.ReproducirAtaque();
+
             vidaJugador.RecibirDano(dano);
 
             siguienteAtaque = Time.time + tiempoEntreAtaques;
-
-            Debug.Log("¡El zombi atacó al jugador!");
         }
     }
 }

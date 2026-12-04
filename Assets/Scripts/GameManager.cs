@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -6,31 +5,20 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager instancia;
 
-    public int enemigosRestantes = 1;
     public bool partidaTerminada = false;
 
     void Awake()
     {
         instancia = this;
+        Time.timeScale = 1f; // necesario al reiniciar la escena
     }
 
-    public void EnemigoEliminado()
+    void Update()
     {
-        enemigosRestantes--;
-
-        Debug.Log("Enemigos restantes: " + enemigosRestantes);
-
-        if (enemigosRestantes <= 0)
+        if (partidaTerminada && Input.GetKeyDown(KeyCode.Return))
         {
-            Ganar();
+            Reiniciar();
         }
-    }
-
-    void Ganar()
-    {
-        partidaTerminada = true;
-        Debug.Log("¡VICTORIA! TODOS LOS ENEMIGOS ELIMINADOS!");
-        Time.timeScale = 0f;
     }
 
     public void Perder()
@@ -38,7 +26,16 @@ public class GameManager : MonoBehaviour
         if (partidaTerminada) return;
 
         partidaTerminada = true;
-        Debug.Log("¡DERROTA!");
         Time.timeScale = 0f;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        Debug.Log("¡DERROTA!");
+    }
+
+    void Reiniciar()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
