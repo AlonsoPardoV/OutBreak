@@ -6,6 +6,7 @@ public class GameManager : MonoBehaviour
     public static GameManager instancia;
 
     public bool partidaTerminada = false;
+    public bool victoria = false;
 
     void Awake()
     {
@@ -21,11 +22,26 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public void Ganar()
+    {
+        if (partidaTerminada) return;
+
+        partidaTerminada = true;
+        victoria = true;
+        Time.timeScale = 0f;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        Debug.Log("¡VICTORIA!");
+    }
+
     public void Perder()
     {
         if (partidaTerminada) return;
 
         partidaTerminada = true;
+        victoria = false;
         Time.timeScale = 0f;
 
         Cursor.lockState = CursorLockMode.None;

@@ -137,6 +137,7 @@ MonoBehaviour:
   dano: 15
   tiempoEntreAtaques: 2
   animador: {fileID: 4507850528487588785}
+  pausado: 0
 --- !u!114 &7932413210902549361
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -151,6 +152,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   vidaMaxima: 100
   vidaActual: 100
+  granadaPickupPrefab: {fileID: 7934590511488049474, guid: d0a28a50dbaa6874ab471ebea2e6e336, type: 3}
+  probabilidadGranada: 0.307
 --- !u!54 &1026453505189235849
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -268,3 +271,6 @@ MonoBehaviour:
   sonidoAtaque: {fileID: 8300000, guid: 1ca2d7f02ade4c54ba7bdc89c7973eaa, type: 3}
   sonidoMuerte: {fileID: 8300000, guid: 237dc88f8dfc7ba4a88e583e9bd12bac, type: 3}
   volumen: 1
+  efecto3D: 0.5
+  distanciaMinima: 5
+  distanciaMaxima: 40

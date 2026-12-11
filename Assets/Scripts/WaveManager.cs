@@ -5,11 +5,14 @@ public class WaveManager : MonoBehaviour
 {
     [Header("Spawn")]
     public GameObject zombiePrefab;
+    public GameObject jefePrefab;
     public Transform[] puntosSpawn;
 
     [Header("Oleadas")]
+    public int oleadaFinal = 10;
     public int zombiesPrimeraOleada = 3;
-    public int zombiesExtraPorOleada = 2;
+    public int zombiesExtraPorOleada = 1;
+    public int zombiesEscoltaJefe = 5;
     public float pausaInicial = 3f;
     public float pausaEntreOleadas = 5f;
     public float intervaloSpawn = 1f;
@@ -23,6 +26,11 @@ public class WaveManager : MonoBehaviour
         {
             Debug.LogError("WaveManager: falta asignar el prefab del zombi o los puntos de spawn.");
             return;
+        }
+
+        if (jefePrefab == null)
+        {
+            Debug.LogWarning("WaveManager: falta asignar el prefab del jefe.");
         }
 
         StartCoroutine(BucleOleadas());
@@ -40,15 +48,26 @@ public class WaveManager : MonoBehaviour
         while (!PartidaTerminada())
         {
             OleadaActual++;
-            int cantidad = zombiesPrimeraOleada + (OleadaActual - 1) * zombiesExtraPorOleada;
+            bool esOleadaDelJefe = OleadaActual >= oleadaFinal;
+
+            int cantidad = esOleadaDelJefe
+                ? zombiesEscoltaJefe
+                : zombiesPrimeraOleada + (OleadaActual - 1) * zombiesExtraPorOleada;
 
             Debug.Log("OLEADA " + OleadaActual + " (" + cantidad + " zombis)");
+
+            // En la oleada final aparece primero el jefe.
+            if (esOleadaDelJefe && jefePrefab != null)
+            {
+                GenerarZombie(jefePrefab);
+                yield return new WaitForSeconds(intervaloSpawn);
+            }
 
             for (int i = 0; i < cantidad; i++)
             {
                 if (PartidaTerminada()) yield break;
 
-                GenerarZombie();
+                GenerarZombie(zombiePrefab);
                 yield return new WaitForSeconds(intervaloSpawn);
             }
 
@@ -57,11 +76,20 @@ public class WaveManager : MonoBehaviour
 
             if (PartidaTerminada()) yield break;
 
+            // Al limpiar la oleada final, el jugador gana.
+            if (esOleadaDelJefe)
+            {
+                if (GameManager.instancia != null)
+                    GameManager.instancia.Ganar();
+
+                yield break;
+            }
+
             yield return new WaitForSeconds(pausaEntreOleadas);
         }
     }
 
-    void GenerarZombie()
+    void GenerarZombie(GameObject prefab)
     {
         Transform punto = puntosSpawn[Random.Range(0, puntosSpawn.Length)];
 
@@ -85,13 +113,13 @@ public class WaveManager : MonoBehaviour
                              ". Revisa que el suelo tenga Collider.");
         }
 
-        GameObject zombie = Instantiate(zombiePrefab, posicion, punto.rotation);
+        GameObject zombie = Instantiate(prefab, posicion, punto.rotation);
 
         EnemyHealth salud = zombie.GetComponentInChildren<EnemyHealth>();
 
         if (salud == null)
         {
-            Debug.LogError("El prefab del zombi no tiene EnemyHealth.");
+            Debug.LogError("El prefab no tiene EnemyHealth.");
             Destroy(zombie);
             return;
         }

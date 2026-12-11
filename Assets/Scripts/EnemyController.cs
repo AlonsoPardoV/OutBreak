@@ -15,6 +15,9 @@ public class EnemyController : MonoBehaviour
     [Header("Animaciones")]
     public Animator animador;
 
+    // Otros scripts (por ejemplo el golpe del jefe) lo usan para detenerlo.
+    [HideInInspector] public bool pausado;
+
     private NavMeshAgent agente;
     private Transform jugador;
     private PlayerHealth vidaJugador;
@@ -52,6 +55,16 @@ public class EnemyController : MonoBehaviour
     {
         if (jugador == null || !agente.isOnNavMesh)
             return;
+
+        if (pausado)
+        {
+            agente.isStopped = true;
+
+            if (animador != null)
+                animador.SetBool("Caminando", false);
+
+            return;
+        }
 
         // Distancia en el plano horizontal, ignorando la altura.
         Vector3 diferencia = jugador.position - transform.position;
